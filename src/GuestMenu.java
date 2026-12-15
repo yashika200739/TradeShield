@@ -13,11 +13,17 @@ public class GuestMenu {
         while (true) {
             try {
                 TablePrinter.heading("GUEST PRODUCT BROWSING");
-                TablePrinter.show(Database.products());
-                int productId = in.number("Product ID to view available stock (0 to return): ");
-                if (productId == 0) return;
+                ArrayList<Product> products = Database.products();
+                TablePrinter.showProducts(products);
+                int productNumber = in.number("Select product number to view available stock (0 to return): ");
+                if (productNumber == 0) return;
+                if (productNumber < 1 || productNumber > products.size()) {
+                    System.out.println("Select a product number from the list.");
+                    continue;
+                }
+                Product product = products.get(productNumber - 1);
 
-                ArrayList<Batch> available = Database.availableBatches(productId);
+                ArrayList<Batch> available = Database.availableBatches(product.getId());
                 if (available.isEmpty()) {
                     System.out.println("No available, non-expired stock for that product.");
                     continue;

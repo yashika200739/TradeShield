@@ -15,7 +15,7 @@ TradeShield is a Java console application that uses JDBC with MySQL. All Java so
    DB_PASSWORD=APNA_MYSQL_PASSWORD
    ```
 
-5. Create the database, then run `database/schema.sql` and optionally `database/seed-demo.sql` in MySQL Workbench.
+5. Create the database, then run `database/schema.sql` and `database/seed-demo.sql` in MySQL Workbench. To add the expanded demo catalog to an existing database, simply rerun `database/seed-demo.sql`; it adds missing products and batches without resetting data or changing matching existing rows.
 
 ## Compile and run from PowerShell
 
@@ -34,5 +34,6 @@ UPDATE users SET role = 'ADMIN' WHERE email = 'the_registered_email';
 ```
 
 The schema is in `database/schema.sql`; sample catalog data is in `database/seed-demo.sql`.
+To remove products left by the previous larger demo catalog, run `database/cleanup-extra-demo.sql`. It removes unpurchased seeded batches and products by primary-key ID, preserving any rows needed by order history.
 
 At startup, choose **Browse products (Guest Mode)** to inspect products and available batches without signing in. Checkout prompts for login or signup and continues with the chosen batch and quantity. Admins must enter new batch expiry dates in `yyyy-mm-dd` format. The schema script and application startup both migrate older databases to add `expiry_date`. Older batch rows migrated without an expiry date are treated as having no recorded expiry; the guest catalog excludes rows whose recorded expiry date has passed.
