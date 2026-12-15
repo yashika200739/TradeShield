@@ -27,12 +27,30 @@ CREATE TABLE IF NOT EXISTS batches (
     code VARCHAR(100) NOT NULL,
     quantity INT NOT NULL,
     recalled TINYINT NOT NULL DEFAULT 0,
+    expiry_date DATE NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_batches_code (code),
     KEY idx_batches_product_id (product_id),
     CONSTRAINT chk_batches_quantity CHECK (quantity >= 0),
     CONSTRAINT fk_batches_product FOREIGN KEY (product_id) REFERENCES products(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Upgrade databases created before expiry_date was added.
+SET @batch_expiry_column_exists = (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'batches'
+      AND COLUMN_NAME = 'expiry_date'
+);
+SET @batch_expiry_migration = IF(
+    @batch_expiry_column_exists = 0,
+    'ALTER TABLE batches ADD COLUMN expiry_date DATE NULL',
+    'SELECT 1'
+);
+PREPARE batch_expiry_statement FROM @batch_expiry_migration;
+EXECUTE batch_expiry_statement;
+DEALLOCATE PREPARE batch_expiry_statement;
 
 CREATE TABLE IF NOT EXISTS orders (
     id INT NOT NULL AUTO_INCREMENT,

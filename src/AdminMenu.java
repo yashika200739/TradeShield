@@ -9,7 +9,7 @@ public class AdminMenu {
             case 1: TablePrinter.show(Database.products()); break;
             case 2: String name=in.text("Name: "); String cat=in.text("Category: "); double price=in.decimal("Price: "); Validator.notBlank(name); Validator.notBlank(cat); Validator.price(price); Database.addProduct(name,cat,price); System.out.println("Product added."); break;
             case 3: TablePrinter.show(Database.batches()); break;
-            case 4: int product=in.number("Product ID: "); String code=in.text("Batch code: "); int qty=in.number("Initial stock: "); Validator.positive(product); Validator.positive(qty); Validator.notBlank(code); Database.addBatch(product,code,qty); System.out.println("Batch added."); break;
+            case 4: int product=in.number("Product ID: "); String code=in.text("Batch code: "); int qty=in.number("Initial stock: "); String expiry=in.text("Expiry date (yyyy-mm-dd): "); Validator.positive(product); Validator.positive(qty); Validator.notBlank(code); Database.addBatch(product,code,qty,java.sql.Date.valueOf(expiry)); System.out.println("Batch added."); break;
             case 5: int batchId=in.number("Batch ID: "); int add=in.number("Quantity to add: "); Validator.positive(add); Database.restock(batchId,add); System.out.println("Restocked."); break;
             case 6: int recallBatch=in.number("Batch ID: "); String reason=in.text("Defect reason: "); Validator.notBlank(reason); Database.recall(recallBatch,reason); System.out.println("Batch recalled. Future orders blocked."); TablePrinter.show(Database.affected(recallBatch)); break;
             case 7: TablePrinter.show(Database.affected(in.number("Batch ID: "))); break;

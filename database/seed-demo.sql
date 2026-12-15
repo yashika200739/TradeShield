@@ -18,13 +18,13 @@ WHERE existing.id IS NULL;
 
 -- Resolve each batch to the lowest-ID matching product row. A batch code that
 -- already exists is left as-is, including any differing quantity or product.
-INSERT INTO batches (product_id, code, quantity)
-SELECT product_rows.id, seed.code, seed.quantity
+INSERT INTO batches (product_id, code, quantity, expiry_date)
+SELECT product_rows.id, seed.code, seed.quantity, seed.expiry_date
 FROM (
-    SELECT 'Laptop' AS name, 'Electronics' AS category, 45000.00 AS price, 'LAP-A' AS code, 10 AS quantity
-    UNION ALL SELECT 'Laptop', 'Electronics', 45000.00, 'LAP-B', 8
-    UNION ALL SELECT 'Headphones', 'Electronics', 1500.00, 'HEAD-A', 20
-    UNION ALL SELECT 'Notebook', 'Stationery', 80.00, 'NOTE-A', 50
+    SELECT 'Laptop' AS name, 'Electronics' AS category, 45000.00 AS price, 'LAP-A' AS code, 10 AS quantity, '2030-12-31' AS expiry_date
+    UNION ALL SELECT 'Laptop', 'Electronics', 45000.00, 'LAP-B', 8, '2030-12-31'
+    UNION ALL SELECT 'Headphones', 'Electronics', 1500.00, 'HEAD-A', 20, '2030-12-31'
+    UNION ALL SELECT 'Notebook', 'Stationery', 80.00, 'NOTE-A', 50, '2030-12-31'
 ) AS seed
 JOIN (
     SELECT name, category, price, MIN(id) AS id

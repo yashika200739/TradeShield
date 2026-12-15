@@ -34,3 +34,5 @@ UPDATE users SET role = 'ADMIN' WHERE email = 'the_registered_email';
 ```
 
 The schema is in `database/schema.sql`; sample catalog data is in `database/seed-demo.sql`.
+
+At startup, choose **Browse products (Guest Mode)** to inspect products and available batches without signing in. Checkout prompts for login or signup and continues with the chosen batch and quantity. Admins must enter new batch expiry dates in `yyyy-mm-dd` format. The schema script and application startup both migrate older databases to add `expiry_date`. Older batch rows migrated without an expiry date are treated as having no recorded expiry; the guest catalog excludes rows whose recorded expiry date has passed.
