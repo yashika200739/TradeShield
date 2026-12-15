@@ -1,65 +1,36 @@
-# TradeShield — Java Console Shopping and Inventory Project
+# TradeShield
 
-TradeShield is a Java 17 JDBC console application. It stores application records in MySQL; SQLite is no longer used by the application.
+TradeShield is a Java console application that uses JDBC with MySQL. All Java source files are directly in `src/` and use the default package. SQL and connection handling are in `Database.java`.
 
-## Configure MySQL
+## VS Code setup
 
-1. Install and start MySQL Server, then create a database named `tradeshield_db` in MySQL Workbench.
-2. Create a `.env` file in the project root with your local connection settings. Replace the username and password placeholders with your own values, and keep the file private; `.env` is excluded by `.gitignore`.
+1. Install a JDK and the VS Code Extension Pack for Java.
+2. Put the MySQL Connector/J `.jar` in the project `lib/` folder.
+3. Open this project folder in VS Code. Press F5 and select **TradeShield**.
+4. The root `.env` is prefilled with the local MySQL URL and credentials. Change `DB_PASSWORD` if your local MySQL root account uses a different password. The app accepts these keys as environment variables too:
 
    ```properties
-   DB_HOST=localhost
-   DB_PORT=3306
-   DB_NAME=tradeshield_db
-   DB_USERNAME=your_local_mysql_user
-   DB_PASSWORD=your_local_mysql_password
+   DB_URL=jdbc:mysql://localhost:3306/tradeshield_db?serverTimezone=UTC
+   DB_USER=root
+   DB_PASSWORD=APNA_MYSQL_PASSWORD
    ```
 
-3. In MySQL Workbench, select `tradeshield_db`, open `database/schema.sql`, and execute it. The script creates the seven tables if they are missing. It does not create or drop a database, replace tables, or insert demo data.
+5. Create the database, then run `database/schema.sql` and optionally `database/seed-demo.sql` in MySQL Workbench.
 
-The project also creates any missing tables at startup using the same MySQL schema. Existing tables and rows are not dropped or overwritten. For an existing table with a different structure, update it deliberately in Workbench before running the application.
+## Compile and run from PowerShell
 
-## Load the shared demo catalog
+From the project root:
 
-After creating the schema, select `tradeshield_db` in MySQL Workbench and execute `database/seed-demo.sql`. It inserts the three sample products and their four batches. You can run it again safely: products with those names and batches with those codes are left unchanged. If a product name or batch code already exists with different details, the script preserves that row and skips it; review such a conflict manually. The seed contains no users or credentials.
-
-The same setup works for each teammate's own local MySQL instance: create a local `tradeshield_db`, configure that teammate's private `.env`, run `database/schema.sql`, then run `database/seed-demo.sql`. The application reads the database named by `DB_NAME`.
-
-## Test the connection and storage
-
-From a terminal opened at the project root, run:
-
-```shell
-mvn compile exec:java -Dtradeshield.mainClass=com.tradeshield.db.DatabaseConnectionTest
+```powershell
+$sources = Get-ChildItem src -Filter *.java | ForEach-Object { $_.FullName }
+javac -cp ".;lib/*" -d . $sources
+java -cp ".;lib/*" Main
 ```
 
-This explicitly selects `com.tradeshield.db.DatabaseConnectionTest` from `src/main/java/com/tradeshield/db/DatabaseConnectionTest.java`. It checks `SELECT 1` and the actual database name, runs `Schema.create()`, confirms all seven tables, then inserts and reads a temporary product inside a transaction and rolls it back.
+When no `.env` or environment values are available, the connection falls back to `localhost:3306/tradeshield_db`, user `root`, and the password shown above. The source uses Java 8 language features and can be checked with JDK 9 or later by adding `--release 8` to the `javac` command. The application creates missing tables at startup. It does not create a demo administrator or catalog automatically. Register a user, then promote the account in Workbench if needed:
 
-## Run in VS Code
+```sql
+UPDATE users SET role = 'ADMIN' WHERE email = 'the_registered_email';
+```
 
-1. Install JDK 17 or later, Apache Maven, and the VS Code Extension Pack for Java.
-2. Open the TradeShield folder (the folder containing `pom.xml`) and its integrated terminal.
-3. Run:
-
-   ```shell
-   mvn clean compile exec:java
-   ```
-
-On Windows, `run-windows.bat` runs this same application command. The app creates missing tables but does not add a demo administrator or demo catalog automatically. Register a user, then promote that account to the administrator role in Workbench if you need the admin menu: `UPDATE users SET role = 'ADMIN' WHERE email = 'the_registered_email';`. The admin menu can then add products and batches.
-
-## Run in IntelliJ IDEA
-
-Open the folder as a Maven project with JDK 17+, then run `com.tradeshield.app.Main` or use Maven's `exec:java` goal.
-
-## Database tables
-
-The MySQL schema contains seven linked tables: `users`, `products`, `batches`, `orders`, `order_items`, `claims`, and `recalls`. See `database/schema.sql` for the complete definitions.
-
-The database connection settings are read from `.env` (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD`). Environment variables with those names can also provide the settings.
-
-## Project structure
-
-- `app` — entry point
-- `db` — MySQL connection and schema setup
-- `dao` — prepared JDBC queries and updates
-- `model`, `service`, `ui`, `util`, `exception` — application data and console workflows
+The schema is in `database/schema.sql`; sample catalog data is in `database/seed-demo.sql`.

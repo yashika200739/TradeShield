@@ -1,0 +1,20 @@
+public class CustomerMenu {
+    private final Input in; private final User user;
+    public CustomerMenu(Input in,User user){this.in=in;this.user=user;}
+    public void start(){while(true){try{
+        TablePrinter.heading("CUSTOMER: "+user.getName());
+        System.out.println("1. Browse products\n2. View batches\n3. Buy product from batch\n4. My orders\n5. View bill\n6. Request return/replacement\n7. My claims\n0. Logout");
+        int choice=in.number("Choose: ");
+        switch(choice){
+            case 1: TablePrinter.show(Database.products()); break;
+            case 2: TablePrinter.show(Database.batches()); break;
+            case 3: TablePrinter.show(Database.batches()); int batch=in.number("Batch ID: "); int qty=in.number("Quantity: "); Validator.positive(qty); System.out.println("Order placed! Order #"+Database.buy(user.getId(),batch,qty)); break;
+            case 4: TablePrinter.show(Database.orders(user.getId())); TablePrinter.heading("YOUR ORDER ITEMS"); TablePrinter.show(Database.items(user.getId())); break;
+            case 5: Invoice invoice=Database.invoice(in.number("Order ID: "),user.getId()); if(invoice==null)System.out.println("Invoice not found for your account."); else InvoicePrinter.print(invoice); break;
+            case 6: TablePrinter.show(Database.items(user.getId())); int item=in.number("Order item ID: "); int kind=in.number("1 Return / 2 Replacement: "); if(kind!=1&&kind!=2){System.out.println("Invalid type.");break;} String reason=in.text("Reason: "); Validator.notBlank(reason); Database.claim(item,user.getId(),kind==1?"RETURN":"REPLACEMENT",reason); System.out.println("Claim submitted."); break;
+            case 7: TablePrinter.show(Database.claims(user.getId(),false)); break;
+            case 0: return;
+            default: System.out.println("Invalid option.");
+        }
+    }catch(Exception e){System.out.println("Error: "+e.getMessage());}}}
+}

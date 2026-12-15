@@ -4,3 +4,6 @@ data/*.db
 .vscode/
 .idea/
 *.iml
+*.class
+.build-check/
+javac-check/
